@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <title>VetPulse Pro — Gestão Veterinária</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --teal:#0f766e; --navy:#0f172a; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,sans-serif; background:#f1f5f9; color:#0f172a; }
+    .hidden { display:none!important; }
+    .card { background:#fff; border:1px solid #e2e8f0; border-radius:16px; box-shadow:0 1px 2px rgba(15,23,42,.04); }
+    .btn { border:0; border-radius:10px; cursor:pointer; padding:10px 14px; font-weight:700; transition:.15s; }
+    .btn-primary { background:#0f766e; color:#fff; }.btn-primary:hover { background:#115e59; }
+    .btn-dark { background:#0f172a; color:#fff; }.btn-dark:hover { background:#1e293b; }
+    .btn-light { background:#fff; color:#334155; border:1px solid #cbd5e1; }
+    input,select,textarea { width:100%; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; font:inherit; background:#fff; }
+    textarea { resize:vertical; }.field label { display:block; margin-bottom:6px; font-size:12px; font-weight:700; color:#475569; }
+    .tab { border:0; background:transparent; padding:10px 12px; border-radius:10px; cursor:pointer; font-weight:700; color:#64748b; }
+    .tab.active { background:#fff; color:#0f766e; box-shadow:0 1px 3px rgba(15,23,42,.08); }
+    .toast { position:fixed; right:20px; bottom:20px; z-index:100; background:#0f172a; color:#fff; border-radius:12px; padding:13px 16px; transform:translateY(20px); opacity:0; pointer-events:none; transition:.2s; }
+    .toast.show { transform:none; opacity:1; }
+    .modal-backdrop { position:fixed; inset:0; z-index:80; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:16px; }
+    .modal { width:min(600px,100%); max-height:90vh; overflow:auto; background:#fff; border-radius:18px; padding:20px; }
+    .grid { display:grid; gap:16px; }.grid-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }.grid-3 { grid-template-columns:repeat(3,minmax(0,1fr)); }.grid-4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .muted { color:#64748b; }.price { color:#0f766e; font-weight:800; font-size:18px; }
+    @media(max-width:900px){ .grid-4,.grid-3{grid-template-columns:repeat(2,minmax(0,1fr));}.layout-main{grid-template-columns:1fr!important;} }
+    @media(max-width:620px){ .grid-4,.grid-3,.grid-2{grid-template-columns:1fr;}.desktop-only{display:none!important;} .topbar{padding:10px 12px!important;} }
+    @media print { .no-print{display:none!important;} body{background:#fff;} .print-area{display:block!important;} }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <section id="login" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(135deg,#0f172a,#134e4a)">
+    <div class="card" style="width:min(980px,100%);overflow:hidden;display:grid;grid-template-columns:5fr 7fr">
+      <aside style="background:linear-gradient(135deg,#0f172a,#115e59);color:#fff;padding:34px;display:flex;flex-direction:column;justify-content:space-between;gap:24px">
+        <div>
+          <span style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#99f6e4">VetPulse Pro • Gestão Clínica</span>
+          <h1 style="font-size:32px;line-height:1.08;margin:16px 0">Prontuário, vacinas, receitas, PDV e controle da clínica.</h1>
+          <p style="color:#cbd5e1;font-size:14px;line-height:1.6">Acesso por função para administrador, médico-veterinário e recepção.</p>
+        </div>
+        <div class="grid" style="gap:8px">
+          <button class="btn" style="background:rgba(255,255,255,.1);color:#fff;text-align:left" onclick="quickLogin('admin')"><strong>Carlos Alberto</strong><br><small>Administrador</small></button>
+          <button class="btn" style="background:rgba(255,255,255,.1);color:#fff;text-align:left" onclick="quickLogin('vet')"><strong>Dra. Mariana Silveira</strong><br><small>Médica-veterinária • CRMV-SP 44821</small></button>
+          <button class="btn" style="background:rgba(255,255,255,.1);color:#fff;text-align:left" onclick="quickLogin('reception')"><strong>Juliana Souza</strong><br><small>Recepção</small></button>
+        </div>
+      </aside>
+      <main style="padding:38px">
+        <div style="max-width:430px;margin:auto">
+          <span style="font-size:11px;font-weight:800;text-transform:uppercase;color:#0f766e">Portal da Clínica</span>
+          <h2 style="margin:6px 0">Acessar a Clínica</h2>
+          <form id="login-form" style="display:grid;gap:14px;margin-top:22px">
+            <div class="field"><label>Usuário ou e-mail *</label><input id="login-user" required placeholder="admin, mariana.vet ou recepcao"></div>
+            <div class="field"><label>Senha *</label><input id="login-pass" type="password" required placeholder="••••••"></div>
+            <p id="login-error" style="display:none;color:#be123c;font-size:13px;font-weight:700"></p>
+            <button class="btn btn-primary" type="submit">Entrar na Clínica</button>
+          </form>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <div id="app" class="hidden">
+    <header class="no-print topbar" style="position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid #e2e8f0;padding:12px 24px">
+      <div style="max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div>
+          <strong id="clinic-name" style="display:block">VetPulse Clínica Veterinária</strong>
+          <small class="muted" id="clinic-meta">Atendimento veterinário</small>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span id="session-label" class="desktop-only" style="font-size:12px;text-align:right"></span>
+          <button class="btn btn-dark" onclick="openPlansModal()">Planos</button>
+          <button class="btn btn-light" onclick="logout()">Sair</button>
+        </div>
+      </div>
+      <nav id="tabs" style="max-width:1200px;margin:10px auto 0;display:flex;gap:4px;overflow-x:auto">
+        <button class="tab active" data-view="dashboard" onclick="navigate('dashboard')">Visão Geral</button>
+        <button class="tab" data-view="patients" onclick="navigate('patients')">Tutores & Pets</button>
+        <button class="tab" data-view="schedule" onclick="navigate('schedule')">Agenda</button>
+        <button class="tab" data-view="record" onclick="navigate('record')">Prontuário</button>
+        <button class="tab" data-view="pdv" onclick="navigate('pdv')">PDV</button>
+        <button class="tab" data-view="team" onclick="navigate('team')">Equipe & Timbre</button>
+      </nav>
+    </header>
+
+    <main class="no-print" style="max-width:1200px;margin:auto;padding:24px">
+      <section id="view-dashboard" class="view">
+        <div class="grid grid-4">
+          <div class="card" style="padding:18px"><small class="muted">Pets ativos</small><h2 id="kpi-pets">0</h2></div>
+          <div class="card" style="padding:18px"><small class="muted">Agendamentos</small><h2 id="kpi-appts">0</h2></div>
+          <div class="card" style="padding:18px"><small class="muted">Vacinas próximas</small><h2 id="kpi-vaccines">0</h2></div>
+          <div class="card" style="padding:18px"><small class="muted">Faturamento</small><h2 id="kpi-sales">R$ 0,00</h2></div>
+        </div>
+        <div class="grid layout-main" style="grid-template-columns:7fr 5fr;margin-top:16px">
+          <div class="card" style="padding:18px"><h3>Agenda de hoje</h3><div id="today-list" style="display:grid;gap:8px"></div></div>
+          <div class="card" style="padding:18px"><h3>Vacinas próximas ou vencidas</h3><div id="vaccine-alerts" style="display:grid;gap:8px"></div></div>
+        </div>
+      </section>
+
+      <section id="view-patients" class="view hidden">
+        <div class="card" style="padding:16px;margin-bottom:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div><h2 style="margin:0">Tutores & Pets</h2><small class="muted">Cadastre tutores e pacientes</small></div>
+          <div style="display:flex;gap:8px"><input id="patient-search" style="min-width:220px" placeholder="Buscar..." oninput="renderPatients()"><button class="btn btn-light" onclick="openTutorModal()">Novo tutor</button><button class="btn btn-primary" onclick="openPetModal()">Novo pet</button></div>
+        </div>
+        <div id="tutor-list" class="grid grid-3" style="margin-bottom:16px"></div>
+        <div id="pet-list" class="grid grid-3"></div>
+      </section>
+
+      <section id="view-schedule" class="view hidden">
+        <div class="card" style="padding:16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center"><div><h2 style="margin:0">Agenda de Serviços</h2><small class="muted">Consultas, vacinas e exames</small></div><button class="btn btn-primary" onclick="openAppointmentModal()">Novo agendamento</button></div>
+        <div id="appointment-list" class="grid" style="gap:10px"></div>
+      </section>
+
+      <section id="view-record" class="view hidden">
+        <div id="record-restricted" class="card hidden" style="padding:30px;text-align:center;color:#92400e">Acesso exclusivo ao Médico-Veterinário.</div>
+        <div id="record-workspace">
+          <div class="card" style="padding:16px;margin-bottom:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <div class="field" style="min-width:280px"><label>Paciente</label><select id="record-pet" onchange="selectRecordPet(this.value)"></select></div>
+            <div style="display:flex;gap:8px;align-items:end"><button class="btn btn-dark" onclick="openComandaForPet()">Abrir comanda</button><button class="btn btn-light" onclick="openAppointmentModal(selectedPetId)">Agendar retorno</button></div>
+          </div>
+          <div id="record-tabs" style="display:flex;gap:4px;overflow-x:auto;margin-bottom:12px">
+            <button class="tab active" onclick="switchRecordTab('clinical')">Anamnese</button><button class="tab" onclick="switchRecordTab('vaccines')">Vacinas</button><button class="tab" onclick="switchRecordTab('docs')">Documentos</button><button class="tab" onclick="switchRecordTab('attachments')">Anexos</button>
+          </div>
+          <div id="record-clinical" class="record-tab grid grid-2">
+            <form id="clinical-form" class="card" style="padding:18px"><h3>Novo atendimento</h3><div class="grid" style="gap:12px"><div class="field"><label>Queixa / Anamnese *</label><textarea id="cn-complaint" required></textarea></div><div class="grid grid-2"><div class="field"><label>Peso (kg)</label><input id="cn-weight"></div><div class="field"><label>Temperatura (°C)</label><input id="cn-temp"></div></div><div class="field"><label>Diagnóstico *</label><input id="cn-diagnosis" required></div><div class="field"><label>Conduta</label><textarea id="cn-plan"></textarea></div><button class="btn btn-primary" type="submit">Salvar prontuário</button></div></form>
+            <div class="card" style="padding:18px"><h3>Histórico</h3><div id="clinical-list" style="display:grid;gap:10px"></div></div>
+          </div>
+          <div id="record-vaccines" class="record-tab hidden">
+            <div class="grid grid-2"><form id="vaccine-form" class="card" style="padding:18px"><h3>Registrar vacina</h3><div class="grid" style="gap:12px"><div class="field"><label>Vacina *</label><input id="vac-name" required></div><div class="field"><label>Data da aplicação</label><input id="vac-applied" type="date"></div><div class="field"><label>Próxima dose *</label><input id="vac-next" type="date" required></div><button class="btn btn-primary">Salvar vacina</button></div></form><div class="card" style="padding:18px"><h3>Carteira vacinal</h3><div id="vaccine-list" style="display:grid;gap:8px"></div></div></div>
+          </div>
+          <div id="record-docs" class="record-tab hidden">
+            <div class="grid grid-2"><form id="document-form" class="card" style="padding:18px"><h3>Emitir documento</h3><div class="grid" style="gap:12px"><div class="field"><label>Tipo</label><select id="doc-type"><option>Receita simples</option><option>Receita de controle especial</option><option>Atestado sanitário</option><option>Requisição de exames</option><option>Documento livre</option></select></div><div class="field"><label>Título *</label><input id="doc-title" required></div><div class="field"><label>Conteúdo *</label><textarea id="doc-body" required rows="6"></textarea></div><button class="btn btn-primary">Gerar documento</button></div></form><div class="card" style="padding:18px"><h3>Documentos emitidos</h3><div id="document-list" style="display:grid;gap:8px"></div></div></div>
+          </div>
+          <div id="record-attachments" class="record-tab hidden">
+            <div class="grid grid-2"><form id="attachment-form" class="card" style="padding:18px"><h3>Anexar arquivo</h3><div class="grid" style="gap:12px"><div class="field"><label>Título *</label><input id="att-title" required></div><div class="field"><label>Arquivo PDF ou imagem *</label><input id="att-file" type="file" accept="application/pdf,image/*" required></div><button class="btn btn-primary">Anexar</button></div></form><div class="card" style="padding:18px"><h3>Anexos</h3><div id="attachment-list" style="display:grid;gap:8px"></div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-pdv" class="view hidden">
+        <div class="card" style="padding:16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center"><div><h2 style="margin:0">Frente de Caixa</h2><small class="muted">Comandas e vendas</small></div><button class="btn btn-primary" onclick="openComandaModal()">Nova comanda</button></div>
+        <div class="grid layout-main" style="grid-template-columns:7fr 5fr">
+          <div class="card" style="padding:18px"><div style="display:flex;justify-content:space-between;gap:8px"><h3>Comanda ativa</h3><select id="comanda-select" style="max-width:260px" onchange="selectComanda(this.value)"></select></div><div id="comanda-items" style="display:grid;gap:8px;margin-top:12px"></div><button class="btn btn-light" style="margin-top:12px" onclick="openCatalogModal()">Lançar catálogo</button></div>
+          <div class="card" style="padding:18px"><h3>Fechamento</h3><div id="checkout-summary" style="background:#f8fafc;border-radius:10px;padding:12px"></div><div class="grid grid-2" style="margin:12px 0"><div class="field"><label>Pagamento</label><select id="payment-method"><option>PIX</option><option>Cartão de Crédito</option><option>Cartão de Débito</option><option>Dinheiro</option></select></div><div class="field"><label>Desconto (R$)</label><input id="discount" type="number" min="0" value="0" oninput="renderCheckout()"></div></div><button class="btn btn-primary" style="width:100%" onclick="closeSale()">Receber e fechar conta</button></div>
+        </div>
+        <div class="card" style="padding:18px;margin-top:16px"><h3>Vendas concluídas</h3><div id="sales-list" style="display:grid;gap:8px"></div></div>
+      </section>
+
+      <section id="view-team" class="view hidden">
+        <div id="team-restricted" class="card hidden" style="padding:30px;text-align:center;color:#92400e">Gestão exclusiva do Administrador.</div>
+        <div id="team-workspace" class="grid" style="gap:16px">
+          <div class="card" style="padding:18px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Equipe & Acessos</h2><small class="muted">Profissionais e perfis de uso</small></div><button class="btn btn-primary" onclick="openStaffModal()">Novo profissional</button></div><div id="staff-list" class="grid grid-3" style="margin-top:14px"></div></div>
+          <form id="clinic-form" class="card" style="padding:18px"><h2>Dados da clínica</h2><div class="grid grid-2"><div class="field"><label>Nome da clínica</label><input id="clinic-name-input"></div><div class="field"><label>Telefone / WhatsApp</label><input id="clinic-phone-input"></div><div class="field"><label>Endereço</label><input id="clinic-address-input"></div><div class="field"><label>CRMV responsável</label><input id="clinic-crmv-input"></div></div><button class="btn btn-primary" style="margin-top:12px" type="submit">Salvar timbre</button></form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal-root"></div>
+
+  <div id="print-area" class="print-area hidden"></div>
+
+  <script>
+  const STORE='vetpulse-pro-v1';
+  const defaults={
+    tutors:[{id:'t1',name:'Ana Martins',phone:'11999990001',email:'ana@email.com'}],
+    pets:[{id:'p1',tutorId:'t1',name:'Thor',species:'Cão',breed:'Golden Retriever',age:'4 anos',sex:'Macho'}],
+    appointments:[{id:'a1',petId:'p1',service:'Consulta Clínica',date:new Date().toISOString().slice(0,10),time:'09:30',status:'Agendado'}],
+    clinical:{p1:[{id:'n1',date:new Date().toISOString(),complaint:'Check-up de rotina',diagnosis:'Paciente saudável',plan:'Manter vacinação em dia',weight:'28',temp:'38.5'}]},
+    vaccines:{p1:[{id:'v1',name:'V10',applied:new Date().toISOString().slice(0,10),next:new Date(Date.now()+20*864e5).toISOString().slice(0,10)}]},
+    documents:{},attachments:{},staff:[{id:'u1',name:'Carlos Alberto',role:'Administrador',user:'admin'},{id:'u2',name:'Dra. Mariana Silveira',role:'Veterinário',user:'mariana.vet',crmv:'CRMV-SP 44821'},{id:'u3',name:'Juliana Souza',role:'Recepção',user:'recepcao'}],
+    catalog:[{id:'c1',name:'Consulta clínica',price:180,unit:'unidade'},{id:'c2',name:'Vacina V10',price:95,unit:'dose'},{id:'c3',name:'Ração premium',price:42,unit:'kg'}],
+    comandas:[{id:'cm1',petId:'p1',items:[{itemId:'c1',name:'Consulta clínica',qty:1,price:180}],status:'open'}],
+    sales:[],clinic:{name:'VetPulse Clínica Veterinária',phone:'(11) 99999-0000',address:'Rua das Clínicas, 100',crmv:'Responsável técnico'},
+  };
+  let db; try { db=JSON.parse(localStorage.getItem(STORE))||structuredClone(defaults); } catch { db=structuredClone(defaults); }
+  let session=null, selectedPetId=db.pets[0]?.id||null, selectedComandaId=db.comandas[0]?.id||null;
+
+  function save(){localStorage.setItem(STORE,JSON.stringify(db));}
+  function escapeHtml(s=''){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
+  function money(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+  function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600);}
+  function findPet(id){return db.pets.find(p=>p.id===id);}
+  function findTutor(id){return db.tutors.find(t=>t.id===id);}
+  function uid(prefix){return prefix+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+
+  document.getElementById('login-form').onsubmit=e=>{e.preventDefault();const u=document.getElementById('login-user').value.trim().toLower(),p=document.getElementById('login-pass').value;const acct=db.staff.find(x=>x.user?.toLower()===u)||({admin:'Carlos Alberto', 'mariana.vet':'Dra. Mariana Silveira',recepcao:'Juliana Souza'}[u]&&db.staff.find(x=>x.user===u));if((p==='123')&&acct)return login(acct);const err=document.getElementById('login-error');err.textContent='Usuário ou senha inválidos.';err.style.display='block';};
+  function quickLogin(key){const map={admin:'admin',vet:'mariana.vet',reception:'recepcao'};const acct=db.staff.find(x=>x.user===map[key]);if(acct)login(acct);}
+  function login(acct){session=acct;document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('session-label').innerHTML=`<strong>${escapeHtml(acct.name)}</strong><br>${escapeHtml(acct.role)}`;applyRoleRestrictions();refreshAll();navigate('dashboard');}
+  function logout(){session=null;document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden');document.getElementById('login-pass').value='';}
+  function applyRoleRestrictions(){const vet=session?.role==='Veterinário';const admin=session?.role==='Administrador';document.getElementById('record-restricted').classList.toggle('hidden',vet);document.getElementById('record-workspace').classList.toggle('hidden',!vet);document.getElementById('team-restricted').classList.toggle('hidden',admin);document.getElementById('team-workspace').classList.toggle('hidden',!admin);}
+  function navigate(view){document.querySelectorAll('.view').forEach(el=>el.classList.add('hidden'));document.getElementById('view-'+view).classList.remove('hidden');document.querySelectorAll('.tab[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===view));if(view==='dashboard')renderDashboard();if(view==='patients')renderPatients();if(view==='schedule')renderAppointments();if(view==='record')renderRecord();if(view==='pdv')renderPdv();if(view==='team')renderTeam();}
+
+  function refreshAll(){document.getElementById('clinic-name').textContent=db.clinic.name;document.getElementById('clinic-meta').textContent=db.clinic.phone+' • '+db.clinic.address;renderDashboard();renderPatients();renderAppointments();renderRecord();renderPdv();renderTeam();}
+  function renderDashboard(){document.getElementById('kpi-pets').textContent=db.pets.length;document.getElementById('kpi-appts').textContent=db.appointments.length;const today=new Date().toISOString().slice(0,10);const todayApps=db.appointments.filter(a=>a.date===today);document.getElementById('today-list').innerHTML=todayApps.length?todayApps.map(a=>`<div class="card" style="padding:10px"><strong>${escapeHtml(findPet(a.petId)?.name||'Paciente')}</strong> — ${escapeHtml(a.service)} às ${escapeHtml(a.time)}</div>`).join(''):'<p class="muted">Nenhum agendamento para hoje.</p>';let alerts=0;Object.values(db.vaccines).flat().forEach(v=>{const d=new Date(v.next+'T23:59:59');if(d<=new Date(Date.now()+30*864e5))alerts++;});document.getElementById('kpi-vaccines').textContent=alerts;const salesTotal=db.sales.reduce((n,s)=>n+s.total,0);document.getElementById('kpi-sales').textContent=money(salesTotal);const items=[];Object.entries(db.vaccines).forEach(([petId,arr])=>arr.forEach(v=>{if(new Date(v.next+'T23:59:59')<=new Date(Date.now()+30*864e5))items.push({petId,v});}));document.getElementById('vaccine-alerts').innerHTML=items.length?items.map(x=>`<div class="card" style="padding:10px"><strong>${escapeHtml(findPet(x.petId)?.name||'Pet')}</strong> — ${escapeHtml(x.v.name)}<br><small class="muted">Vencimento: ${escapeHtml(x.v.next)}</small></div>`).join(''):'<p class="muted">Nenhuma vacina próxima do vencimento.</p>';}
+
+  function renderPatients(){const q=document.getElementById('patient-search')?.value?.toLowerCase()||'';document.getElementById('tutor-list').innerHTML=db.tutors.map(t=>`<div class="card" style="padding:14px"><strong>${escapeHtml(t.name)}</strong><p class="muted" style="font-size:12px">${escapeHtml(t.phone)} • ${escapeHtml(t.email||'')}</p><button class="btn btn-light" onclick="openTutorModal('${t.id}')">Editar</button> <button class="btn btn-light" onclick="deleteTutor('${t.id}')">Excluir</button></div>`).join('');const pets=db.pets.filter(p=>!q||`${p.name} ${p.breed} ${findTutor(p.tutorId)?.name||''}`.toLowerCase().includes(q));document.getElementBy('pet-list').innerHTML='';}
+  function renderPatientsFix(){const q=document.getElementById('patient-search')?.value?.toLowerCase()||'';const pets=db.pets.filter(p=>!q||`${p.name} ${p.breed} ${findTutor(p.tutorId)?.name||''}`.toLowerCase().includes(q));document.getElementById('pet-list').innerHTML=pets.length?pets.map(p=>`<div class="card" style="padding:14px"><strong style="font-size:17px">${escapeHtml(p.name)}</strong><p class="muted" style="font-size:12px">${escapeHtml(p.species)} • ${escapeHtml(p.breed)} • ${escapeHtml(p.age||'')}</p><p style="font-size:12px">Tutor: ${escapeHtml(findTutor(p.tutorId)?.name||'Não informado')}</p><button class="btn btn-primary" onclick="openRecordFromPet('${p.id}')">Prontuário</button> <button class="btn btn-light" onclick="openPetModal('${p.id}')">Editar</button></div>`).join(''):'<p class="muted">Nenhum pet encontrado.</p>';} 
+  function openRecordFromPet(id){if(session?.role!=='Veterinário'){toast('Este módulo é exclusivo do veterinário.');return;}selectedPetId=id;navigate('record');}
+
+  function openModal(html){document.getElementById('modal-root').innerHTML=`<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`;}
+  function closeModal(){document.getElementById('modal-root').innerHTML='';}
+  function openTutorModal(id){const t=id?db.tutors.find(x=>x.id===id):null;openModal(`<div style="display:flex;justify-content:space-between"><h2>${t?'Editar':'Novo'} tutor</h2><button class="btn btn-light" onclick="closeModal()">Fechar</button></div><form id="tutor-form" class="grid" style="gap:12px"><div class="field"><label>Nome *</label><input id="t-name" required value="${escapeHtml(t?.name||'')}"></div><div class="field"><label>WhatsApp *</label><input id="t-phone" required value="${escapeHtml(t?.phone||'')}"></div><div class="field"><label>E-mail</label><input id="t-email" value="${escapeHtml(t?.email||'')}"></div><button class="btn btn-primary">Salvar tutor</button></form>`);document.getElementById('tutor-form').onsubmit=e=>{e.preventDefault();const data={id:t?.id||uid('t'),name:document.getElementById('t-name').value,phone:document.getElementById('t-phone').value,email:document.getElementById('t-email').value};if(t)Object.assign(t,data);else db.tutors.push(data);save();closeModal();renderPatients();toast('Tutor salvo.');};}
+  function deleteTutor(id){if(!confirm('Excluir este tutor e seus pets vinculados?'))return;db.tutors=db.tutors.filter(t=>t.id!==id);db.pets=db.pets.filter(p=>p.tutorId!==id);save();renderPatients();renderAllPetSelects();toast('Tutor excluído.');}
+  function openPetModal(id){const p=id?db.pets.find(x=>x.id===id):null;openModal(`<div style="display:flex;justify-content:space-between"><h2>${p?'Editar':'Novo'} pet</h2><button class="btn btn-light" onclick="closeModal()">Fechar</button></div><form id="pet-form" class="grid" style="gap:12px"><div class="field"><label>Nome *</label><input id="p-name" required value="${escapeHtml(p?.name||'')}"></div><div class="grid grid-2"><div class="field"><label>Espécie</label><select id="p-species"><option>Cão</option><option>Gato</option><option>Outro</option></select></div><div class="field"><label>Sexo</label><select id="p-sex"><option>Macho</option><option>Fêmea</option></select></div></div><div class="field"><label>Raça</label><input id="p-breed" value="${escapeHtml(p?.breed||'')}" ></div><div class="field"><label>Idade</label><input id="p-age" value="${escapeHtml(p?.age||'')}"></div><div class="field"><label>Tutor *</label><select id="p-tutor" required>${db.tutors.map(t=>`<option value="${t.id}" ${p?.tutorId===t.id?'selected':''}>${escapeHtml(t.name)}</option>`).join('')}</select></div><button class="btn btn-primary">Salvar pet</button></form>`);const ps=document.getElementById('p-species');if(p?.species)ps.value=p.species;const sx=document.getElementById('p-sex');if(p?.sex)sx.value=p.sex;document.getElementById('pet-form').onsubmit=e=>{e.prevent;e.preventDefault();const data={id:p?.id||uid('p'),name:document.getElementById('p-name').value,species:ps.value,sex:sx.value,breed:document.getElementById('p-breed').value,age:document.getElementById('p-age').value,tutorId:document.getElementById('p-tutor').value};if(p)Object.assign(p,data);else db.pets.push(data);save();closeModal();renderPatientsFix();renderAllPetSelects();renderDashboard();toast('Pet salvo.');};}
+
+  function renderAppointments(){document.getElementById('appointment-list').innerHTML=db.appointments.length?db.appointments.map(a=>`<div class="card" style="padding:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><strong>${escapeHtml(findPet(a.petId)?.name||'Pet')}</strong> — ${escapeHtml(a.service)}<br><small class="muted">${escapeHtml(a.date)} às ${escapeHtml(a.time)} • ${escapeHtml(a.status)}</small></div><div><button class="btn btn-light" onclick="openComandaForPet('${a.petId}')">Comanda</button> <button class="btn btn-light" onclick="deleteAppointment('${a.id}')">Excluir</button></div></div>`).join(''):'<div class="card" style="padding:18px"><p class="muted">Nenhum agendamento.</p></div>';}
+  function openAppointmentModal(petId){openModal(`<div style="display:flex;justify-content:space-between"><h2>Novo agendamento</h2><button class="btn btn-light" onclick="closeModal()">Fechar</button></div><form id="appt-form" class="grid" style="gap:12px"><div class="field"><label>Pet *</label><select id="a-pet" required>${db.pets.map(p=>`<option value="${p.id}" ${p.id==(petId||selectedPetId)?'selected':''}>${escapeHtml(p.name)}</option>`).join('')}</select></div><div class="field"><label>Serviço</label><select id="a-service"><option>Consulta Clínica</option><option>Vacinação</option><option>Exames Laboratoriais</option><option>Exame de Imagem</option><option>Retorno / Curativo</option></select></div><div class="grid grid-2"><div class="field"><label>Data *</label><input id="a-date" type="date" required value="${new Date().toISOString().slice(0,10)}"></div><div class="field"><label>Hora *</label><input id="a-time" type="time" required value="09:00"></div></div><button class="btn btn-primary">Salvar agendamento</button></form>`);document.getElementById('appt-form').onsubmit=e=>{e.preventDefault();db.appointments.push({id:uid('a'),petId:document.getElementById('a-pet').value,service:document.getElementById('a-service').value,date:document.getElementById('a-date').value,time:document.getElementById('a-time').value,status:'Agendado'});save();closeModal();renderAppointments();renderDashboard();toast('Agendamento salvo.');};}
+  function deleteAppointment(id){db.appointments=db.appointments.filter(a=>a.id!==id);save();renderAppointments();renderDashboard();toast('Agendamento excluído.');}
+
+  function renderAllPetSelects(){const opts=db.pets.map(p=>`<option value="${p.id}" ${p.id===selectedPetId?'selected':''}>${escapeHtml(p.name)} — ${escapeHtml(findTutor(p.tutorId)?.name||'')}</option>`).join('');const el=document.getElementById('record-pet');if(el){el.innerHTML=opts||'<option>Cadastre um pet</option>';el.value=selectedPetId||'';}}
+  function selectRecordPet(id){selectedPetId=id||null;renderRecord();}
+  function renderRecord(){renderAllPetSelects();if(!selectedPetId&&db.pets[0])selectedPetId=db.pets[0].id;const notes=db.clinical[selectedPetId]||[];document.getElementById('clinical-list').innerHTML=notes.length?notes.slice().reverse().map(n=>`<div class="card" style="padding:10px"><small class="muted">${escapeHtml(new Date(n.date).toLocaleString('pt-BR'))}</small><p><strong>Queixa:</strong> ${escapeHtml(n.complaint)}</p><p><strong>Diagnóstico:</strong> ${escapeHtml(n.diagnosis)}</p><p><strong>Conduta:</strong> ${escapeHtml(n.plan||'-')}</p></div>`).join(''):'<p class="muted">Nenhum atendimento registrado.</p>';renderVaccines();renderDocuments();renderAttachments();}
+  function switchRecordTab(name){document.querySelectorAll('.record-tab').forEach(el=>el.classList.add('hidden'));document.getElementById('record-'+name).classList.remove('hidden');document.querySelectorAll('#record-tabs .tab').forEach((el,i)=>el.classList.toggle('active',['clinical','vaccines','docs','attachments'][i]===(name==='clinical'||name==='vaccines'||name==='docs'||name==='attachments'?name:'')));}
+  document.getElementById('clinical-form').onsubmit=e=>{e.preventDefault();if(!selectedPetId)return toast('Selecione um pet.');db.clinical[selectedPetId]=db.clinical[selectedPetId]||[];db.clinical[selectedPetId].push({id:uid('n'),date:new Date().toISOString(),complaint:document.getElementById('cn-complaint').value,weight:document.getElementById('cn-weight').value,temp:document.getElementById('cn-temp').value,diagnosis:document.getElementById('cn-diagnosis').value,plan:document.getElementById('cn-plan').value});save();e.target.reset();renderRecord();toast('Atendimento salvo no prontuário.');};
+  document.getElementById('vaccine-form').onsubmit=e=>{e.preventDefault();if(!selectedPetId)return toast('Selecione um pet.');db.vaccines[selectedPetId]=db.vaccines[selectedPetId]||[];db.vaccines[selectedPetId].push({id:uid('v'),name:document.getElementById('vac-name').value,applied:document.getElementById('vac-applied').value||new Date().toISOString().slice(0,10),next:document.getElementById('vac-next').value});save();e.target.reset();renderVaccines();renderDashboard();toast('Vacina registrada.');};
+  function renderVaccines(){const arr=db.vaccines[selectedPetId]||[];document.getElementById('vaccine-list').innerHTML=arr.length?arr.map(v=>`<div class="card" style="padding:10px"><strong>${escapeHtml(v.name)}</strong><br><small class="muted">Aplicada: ${escapeHtml(v.applied||'-')} • Próxima: ${escapeHtml(v.next)}</small></div>`).join(''):'<p class="muted">Nenhuma vacina registrada.</p>';}
+
+  document.getElementById('document-form').onsubmit=e=>{e.preventDefault();if(!selectedPetId)return toast('Selecione um pet.');const pet=findPet(selectedPetId),tutor=findTutor(pet.tutorId);const doc={id:uid('d'),type:document.getElementById('doc-type').value,title:document.getElementById('doc-title').value,body:document.getElementById('doc-body').value,date:new Date().toISOString(),petName:pet.name,tutorName:tutor?.name||'',clinic:db.clinic,vet:session};db.documents[selectedPetId]=db.documents[selectedPetId]||[];db.documents[selectedPetId].push(doc);save();e.target.reset();renderDocuments();renderDashboard();toast('Documento emitido.');};
+  function renderDocuments(){const arr=db.documents[selectedPetId]||[];document.getElementById('document-list').innerHTML=arr.length?arr.map(d=>`<div class="card" style="padding:10px;display:flex;justify-content:space-between"><div><strong>${escapeHtml(d.title)}</strong><br><small class="muted">${escapeHtml(d.type)}</small></div><button class="btn btn-light" onclick='printDocument("${d.id}")'>Imprimir</button></div>`).join(''):'<p class="muted">Nenhum documento emitido.</p>';}
+  function printDocument(id){const d=(db.documents[selectedPetId]||[]).find(x=>x.id===id);if(!d)return;const area=document.getElementById('print-area');area.classList.remove('hidden');area.innerHTML=`<div style="width:210mm;min-height:297mm;margin:auto;padding:18mm;border:1px solid #e2e8f0;font-family:serif"><header style="border-bottom:2px solid #0f766e;padding-bottom:12px"><h1 style="margin:0;color:#0f766e">${escapeHtml(d.clinic.name)}</h1><p>${escapeHtml(d.clinic.address)} • ${escapeHtml(d.clinic.phone)}</p></header><h2 style="text-align:center;margin-top:40px">${escapeHtml(d.title)}</h2><p style="margin-top:30px"><strong>Paciente:</strong> ${escapeHtml(d.petName)} &nbsp;&nbsp; <strong>Tutor:</strong> ${escapeHtml(d.tutorName)}</p><div style="white-space:pre-wrap;line-height:1.8;margin-top:24px">${escapeHtml(d.body)}</div><footer style="margin-top:80px;text-align:right;border-top:1px solid #94a3b8;padding-top:10px"><strong>${escapeHtml(d.vet?.name||'Profissional responsável')}</strong><br>${escapeHtml(d.vet?.crmv||d.clinic.crmv)}<br>${new Date(d.date).toLocaleDateString('pt-BR')}</footer></div>`;window.print();setTimeout(()=>area.classList.add('hidden'),100);}
+  document.getElementById('attachment-form').onsubmit=e=>{e.preventDefault();const file=document.getElementById('att-file').files[0];if(!file||!selectedPetId)return;const reader=new FileReader();reader.onload=()=>{db.attachments[selectedPetId]=db.attachments[selectedPetId]||[];db.attachments[selectedPetId].push({id:uid('att'),title:document.getElementById('att-title').value,name:file.name,type:file.type,data:reader.result,size:file.size});save();e.target.reset();renderAttachments();toast('Arquivo anexado.');};reader.readAsDataURL(file);};
+  function renderAttachments(){const arr=db.attachments[selectedPetId]||[];document.getElementById('attachment-list').innerHTML=arr.length?arr.map(a=>`<div class="card" style="padding:10px"><strong>${escapeHtml(a.title)}</strong><br><small class="muted">${escapeHtml(a.name)} • ${Math.ceil(a.size/1024)} KB</small><br><a href="${a.data}" download="${escapeHtml(a.name)}" style="color:#0f766e;font-weight:700;font-size:12px">Baixar</a></div>`).join(''):'<p class="muted">Nenhum arquivo anexado.</p>';}
+
+  function renderPdv(){renderComandaOptions();renderComandas();renderSales();renderCheckout();}
+  function renderComandaOptions(){const select=document.getElementById('comanda-select');select.innerHTML=db.comandas.filter(c=>c.status==='open').map(c=>{const p=findPet(c.petId);return `<option value="${c.id}" ${c.id===selectedComandaId?'selected':''}>${escapeHtml(p?.name||'Cliente')} • ${c.id.slice(-5)}</option>`}).join('')||'<option value="">Nenhuma comanda</option>';}
+  function selectComanda(id){selectedComandaId=id;renderComandas();renderCheckout();}
+  function openComandaModal(petId){openModal(`<div style="display:flex;justify-content:space-between"><h2>Nova comanda</h2><button class="btn btn-light" onclick="closeModal()">Fechar</button></div><form id="comanda-form" class="grid" style="gap:12px"><div class="field"><label>Pet / Cliente *</label><select id="cm-pet" required>${db.pets.map(p=>`<option value="${p.id}">${escapeHtml(p.name)} — ${escapeHtml(findTutor(p.tutorId)?.name||'')}</option>`).join('')}</select></div><button class="btn btn-primary">Abrir comanda</button></form>`);document.getElementById('comanda-form').onsubmit=e=>{e.preventDefault();const c={id:uid('cm'),petId:document.getElementById('cm-pet').value,items:[],status:'open'};db.comandas.push(c);selectedComandaId=c.id;save();closeModal();renderPdv();toast('Comanda aberta.');};}
+  function openComandaForPet(petId){if(petId||selectedPetId){openComandaModal(petId||selectedPetId);}else openComandaModal();}
+  function renderComandas(){const c=db.comandas.find(x=>x.id===selectedComandaId&&x.status==='open');document.getElementById('comanda-items').innerHTML=c?(c.items.length?c.items.map((it,i)=>`<div class="card" style="padding:10px;display:flex;justify-content:space-between"><div><strong>${escapeHtml(it.name)}</strong><br><small class="muted">Qtd.: ${it.qty} • ${money(it.price)} un.</small></div><strong>${money(it.qty*it.price)}</strong></div>`).join(''):'<p class="muted">Nenhum item lançado.</p>'):'<p class="muted">Abra ou selecione uma comanda.</p>';}
+  function openCatalogModal(){openModal(`<div style="display:flex;justify-content:space-between"><h2>Lançar item</h2><button class="btn btn-light" onclick="closeModal()">Fechar</button></div><form id="catalog-launch" class="grid" style="gap:12px"><div class="field"><label>Item *</label><select id="cat-item">${db.catalog.map(i=>`<option value="${i.id}">${escapeHtml(i.name)} — ${money(i.price)}</option>`).join('')}</select></div><div class="field"><label>Quantidade *</label><input id="cat-qty" type="number" min="0.001" step="0.001" value="1" required></div><button class="btn btn-primary">Lançar na comanda</button></form>`);document.getElementById('catalog-launch').onsubmit=e=>{e.preventDefault();const c=db.comandas.find(x=>x.id===selectedComandaId&&x.status==='open');if(!c)return toast('Selecione uma comanda aberta.');const item=db.catalog.find(i=>i.id===document.getElementById('cat-item').value);c.items.push({itemId:item.id,name:item.name,qty:Number(document.getElementById('cat-qty').value),price:item.price});save();closeModal();renderComandas();renderCheckout();toast('Item lançado.');};}
+  function renderCheckout(){const c=db.comandas.find(x=>x.id===selectedComandaId&&x.status==='open');const subtotal=c?c.items.reduce((n,i)=>n+i.qty*i.price,0):0;const discount=Math.max(0,Number(document.getElementById('discount')?.value||0));const total=Math.max(0,subtotal-discount);const el=document.getElementById('checkout-summary');if(el)el.innerHTML=`<div style="display:flex;justify-content:space-between"><span>Subtotal</span><strong>${money(subtotal)}</strong></div><div style="display:flex;justify-content:space-between;margin-top:6px"><span>Total</span><strong class="price">${money(total)}</strong></div>`;}
+  function closeSale(){const c=db.comandas.find(x=>x.id===selectedComandaId&&x.status==='open');if(!c||!c.items.length)return toast('A comanda não possui itens.');const subtotal=c.items.reduce((n,i)=>n+i.qty*i.price,0),discount=Math.max(0,Number(document.getElementById('discount').value||0)),total=Math.max(0,subtotal-discount);db.sales.push({id:uid('sale'),comandaId:c.id,petId:c.petId,items:c.items,subtotal,discount,total,payment:document.getElementById('payment-method').value,date:new Date().toISOString()});c.status='closed';selectedComandaId=db.comandas.find(x=>x.status==='open')?.id||null;save();renderPdv();renderDashboard();document.getElementById('discount').value='0';toast('Pagamento registrado e conta fechada.');}
+  function renderSales(){document.getElementById('sales-list').innerHTML=db.sales.length?db.sales.slice().reverse().map(s=>`<div class="card" style="padding:10px;display:flex;justify-content:space-between"><div><strong>${escapeHtml(findPet(s.petId)?.name||'Cliente')}</strong><br><small class="muted">${escapeHtml(s.payment)} • ${new Date(s.date).toLocaleString('pt-BR')}</small></div><strong class="price">${money(s.total)}</strong></div>`).join(''):'<p class="muted">Nenhuma venda concluída.</p>';}
+
+  function renderTeam(){document.getElementById('staff-list').innerHTML=db.staff.map(s=>`<div class="card" style="padding:12px"><strong>${escapeHtml(s.name)}</strong><p class="muted" style="font-size:12px">${escapeHtml(s.role)} • ${escapeHtml(s.user||'')}</p>${s.crmv?`<small>${escapeHtml(s.crmv)}</small>`:''}</div>`).join('');document.getElementById('clinic-name-input').value=db.clinic.name;document.getElementById('clinic-phone-input').value=db.clinic.phone;document.getElementById('clinic-address-input').value=db.clinic.address;document.getElementById('clinic-crmv-input').value=db.clinic.crmv;}
+  function openStaffModal(){openModal(`<div style="display:flex;justify-content:space-between"><h2>Novo profissional</h2><button class="btn btn-light" onclick="closeModal()">Fechar</button></div><form id="staff-form" class="grid" style="gap:12px"><div class="field"><label>Nome *</label><input id="s-name" required></div><div class="field"><label>Usuário *</label><input id="s-user" required></div><div class="field"><label>Perfil *</label><select id="s-role"><option>Veterinário</option><option>Recepção</option><option>Administrador</option></select></div><div class="field"><label>CRMV-UF</label><input id="s-crmv" placeholder="CRMV-SP 12345"></div><button class="btn btn-primary">Salvar profissional</button></form>`);document.getElementById('staff-form').onsubmit=e=>{e.preventDefault();db.staff.push({id:uid('u'),name:document.getElementById('s-name').value,user:document.getElementById('s-user').value,role:document.getElementById('s-role').value,crmv:document.getElementById('s-crmv').value});save();closeModal();renderTeam();toast('Profissional cadastrado.');};}
+  document.getElementById('clinic-form').onsubmit=e=>{e.preventDefault();db.clinic={name:document.getElementById('clinic-name-input').value,phone:document.getElementById('clinic-phone-input').value,address:document.getElementById('clinic-address-input').value,crmv:document.getElementById('clinic-crmv-input').value};save();refreshAll();toast('Dados da clínica salvos.');};
+  function openPlansModal(){openModal(`<div style="display:flex;justify-content:space-between"><h2>Planos VetPulse</h2><button class="btn btn-light" onclick="closeModal()">Fechar</button></div><div class="grid grid-3"><div class="card" style="padding:14px"><strong>Mensal</strong><p class="price">R$ 89/mês</p><button class="btn btn-primary" onclick="selectPlan('Mensal')">Selecionar</button></div><div class="card" style="padding:14px"><strong>Semestral</strong><p class="price">R$ 79/mês</p><button class="btn btn-primary" onclick="selectPlan('Semestral')">Selecionar</button></div><div class="card" style="padding:14px"><strong>Anual</strong><p class="price">R$ 69/mês</p><button class="btn btn-primary" onclick="selectPlan('Anual')">Selecionar</button></div></div>`);}
+  function selectPlan(plan){toast(`Plano ${plan} selecionado para contratação.`);closeModal();}
+
+  // Corrige a implementação visual da lista de pets: a função principal precisa atualizar o grid após cada renderização.
+  const originalRenderPatients=renderPatients;
+  renderPatients=function(){originalRenderPatients();renderPatientsFix();};
+
+  refreshAll();
+  </script>
+</body>
+</html>
